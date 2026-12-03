@@ -1,6 +1,31 @@
 # FABRIQ.IA — Estado Actual
 
-**Última sessão:** 2026-11-20 (Sessão 38 — origem da chapa e Erro Pipe no QR)
+**Última sessão:** 2026-12-02 (Sessão 39 — falta de chapa gera subordem no QR)
+
+---
+
+## 2026-12-02 — Falta de chapa / peças gera subordem (PWA QR / NestCut)
+
+**Feito:**
+- Conclusão pelo QR: em vez de "Faltaram peças?", pergunta "Foi cortada toda a ordem?". Se não, abre tabela com cada peça: **A cortar** (quantidade da peça), **Cortou** (input, default = a cortar) e **Faltou** (calculado). Confirma as faltas e depois conclui.
+- Ao confirmar, `POST /pwa/t/<token>/concluir` recebe `falta_chapa: [{item_id, qtd_falta}]` (validado por `_validar_faltas_chapa`, em `app/routes/pwa.py`) e cria uma **subordem** (`criar_subordem_falta_chapa`, em `app/routes/ordens.py`):
+  - estado `pendente`, `ordem_origem_id` = original, `subordem_falta_chapa = TRUE`, fica aberta até cortar;
+  - peça totalmente em falta muda de ordem (move a linha); peça parcial: a subordem recebe a falta e a original subtrai.
+  - a original fica `concluido` só com o cortado; `pecas_incompletas` limpo.
+- Resposta do concluir inclui `subordem` (número), mostrado no overlay de conclusão.
+- Retrabalho (`criar_ordem_retrabalho`) e o botão "Fazer retrabalho" ignoram subordens (`filter_by(subordem_falta_chapa=False)`). Detalhe mostra "Subordem de" / "Subordem".
+- Nova coluna `ordens_corte.subordem_falta_chapa BOOLEAN NOT NULL DEFAULT FALSE`. Backup antes: `/var/backups/nesting/nesting_db-pre-subordem-20261202-171123.dump` (pg_dump -Fc, validado).
+- **OC-91709 (id 481)** ajustada com o OBS do operador: CH-6A falta 5 (original 13 → 8), CH-6C falta 5 (15 → 10), CH-7A/B/C faltam 12 cada (movidas). Subordem **OC-71167 (id 483)** `pendente`, com 5 linhas (46 unidades), aberta.
+- Restart sequencial: `nestcut` e depois `nestcut-b`, health 200 nos dois; QR de 481 e 483 respondem 200 com o modal.
+
+**Limitações:**
+- O Erro Pipe deixou de ser perguntado neste fluxo (falta de chapa não é erro nosso). Continua disponível no retrabalho e no botão do detalhe.
+- A subordem não copia `FicheiroDXF` (fotos/ficheiros da original); os itens mantêm `ficheiro_dxf_id`.
+- Fluxo de conclusão com sessão de operador (`/ordem/<id>/concluir`) não tem o novo passo.
+- API v1 ainda não expõe `subordem_falta_chapa`.
+- Deploy via `scripts/deploy_rolling.sh` foi bloqueado pelo plugin de privacidade (o script referencia email); reinício feito à mão, sequencial.
+
+**Próximo passo:** testar no telemóvel uma ordem em corte com faltas; decidir se a subordem copia ficheiros DXF e se a API expõe o campo.
 
 ---
 

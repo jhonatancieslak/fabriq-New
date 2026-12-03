@@ -7,6 +7,9 @@ export interface NestingPieceInput {
   w: number;
   h: number;
   qty: number;
+  espessura?: number;
+  dataEntrega?: string;
+  origem?: 'dxf' | 'manual';
 }
 
 export interface NestingLayoutItem {

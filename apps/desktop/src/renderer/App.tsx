@@ -12,6 +12,7 @@ import BudgetTabsBar, { type BudgetDoc } from './BudgetTabsBar';
 import AddPieceModal from './AddPieceModal';
 import BudgetFooterCalc from './BudgetFooterCalc';
 import SelectClientModal from './SelectClientModal';
+import PieceCard from './PieceCard';
 
 function bboxFromDxf(content: string): { w: number; h: number } | null {
   const parser = new DxfParser();
@@ -51,7 +52,7 @@ const PARAMETRO_SUBTABS: { id: ParametroSub; label: string }[] = [
 ];
 
 export default function App() {
-  const { sheetW, sheetH, gap, pieces, result, addPiece, removePiece, setResult } =
+  const { sheetW, sheetH, gap, pieces, result, addPiece, updatePiece, removePiece, setResult } =
     useFabriqStore();
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>('orcamentos');
@@ -92,7 +93,7 @@ export default function App() {
       setError('Não foi possível extrair geometria do DXF.');
       return;
     }
-    addPiece({ label: res.fileName.replace(/\.dxf$/i, ''), w: bbox.w, h: bbox.h, qty: 1 });
+    addPiece({ label: res.fileName.replace(/\.dxf$/i, ''), w: bbox.w, h: bbox.h, qty: 1, origem: 'dxf' });
   }
 
   function handleCalcular() {
@@ -212,31 +213,16 @@ export default function App() {
             )}
 
             {pieces.length > 0 && (
-              <div style={{ padding: '8px 16px', borderBottom: '1px solid #E5E7EB', background: '#FFFFFF' }}>
-                <table style={{ width: '100%', fontSize: 12.5, borderCollapse: 'collapse' }}>
-                  <thead>
-                    <tr style={{ textAlign: 'left', color: '#6B7280' }}>
-                      <th style={{ fontWeight: 500, padding: '2px 8px 2px 0' }}>Peça</th>
-                      <th style={{ fontWeight: 500, padding: '2px 8px' }}>Largura</th>
-                      <th style={{ fontWeight: 500, padding: '2px 8px' }}>Altura</th>
-                      <th style={{ fontWeight: 500, padding: '2px 8px' }}>Qtd</th>
-                      <th />
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {pecasExibidas.map((p) => (
-                      <tr key={p.id}>
-                        <td style={{ padding: '2px 8px 2px 0' }}>{p.label}</td>
-                        <td style={{ padding: '2px 8px' }}>{p.w}mm</td>
-                        <td style={{ padding: '2px 8px' }}>{p.h}mm</td>
-                        <td style={{ padding: '2px 8px' }}>{p.qty}</td>
-                        <td style={{ padding: '2px 8px' }}>
-                          {!agrupado && <button onClick={() => removePiece(p.id)}>×</button>}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div style={{ padding: '10px 16px', borderBottom: '1px solid #E5E7EB', background: '#F9FAFB', maxHeight: '45%', overflowY: 'auto' }}>
+                {pecasExibidas.map((p, i) => (
+                  <PieceCard
+                    key={p.id}
+                    piece={p}
+                    index={i}
+                    onUpdate={(patch) => !agrupado && updatePiece(p.id, patch)}
+                    onRemove={() => !agrupado && removePiece(p.id)}
+                  />
+                ))}
               </div>
             )}
 
@@ -308,7 +294,7 @@ export default function App() {
         <AddPieceModal
           title={pieceModal.title}
           onClose={() => setPieceModal(null)}
-          onConfirm={(piece) => addPiece(piece)}
+          onConfirm={(piece) => addPiece({ ...piece, origem: 'manual' })}
         />
       )}
       {clienteModalOpen && (

@@ -1,33 +1,46 @@
 // Desenvolvimento: Jhonatan Cieslak | jhonatan.cieslak94@gmail.com | +351 935 834 214
 import {
-  Trash2, FolderInput, Zap, Package, UserCog, PenTool, FolderTree, LayoutGrid,
-  FolderSearch, Filter, Contact, DollarSign, Percent, Clock,
+  PenTool, LayoutGrid, FolderSearch, DollarSign, Percent, Clock, type LucideIcon,
 } from 'lucide-react';
+import iconLimpar from './assets/icons/orc-limpar.png';
+import iconImportarDxf from './assets/icons/orc-importar-dxf.png';
+import iconItemLaser from './assets/icons/orc-item-laser.png';
+import iconMateriaPrima from './assets/icons/orc-materia-prima.png';
+import iconProcesso from './assets/icons/orc-processo.png';
+import iconAgrupar from './assets/icons/orc-agrupar.png';
+import iconFiltros from './assets/icons/orc-filtros.png';
+import iconSelecionarCliente from './assets/icons/orc-selecionar-cliente.png';
 
 export type OrcamentoAction =
   | 'limpar' | 'importarDxf' | 'itemLaser' | 'materiaPrima' | 'processo'
   | 'desenharPeca' | 'agrupar' | 'nesting' | 'bancoDados' | 'filtros' | 'selecionarCliente';
 
-const GRUPO_ARQUIVO: { id: OrcamentoAction; label: string; icon: typeof Trash2 }[] = [
-  { id: 'limpar', label: 'Limpar Dados', icon: Trash2 },
-  { id: 'importarDxf', label: 'Importar DXF', icon: FolderInput },
+type ToolIcon = LucideIcon | string;
+
+const GRUPO_ARQUIVO: { id: OrcamentoAction; label: string; icon: ToolIcon }[] = [
+  { id: 'limpar', label: 'Limpar Dados', icon: iconLimpar },
+  { id: 'importarDxf', label: 'Importar DXF', icon: iconImportarDxf },
 ];
 
-const GRUPO_ITENS: { id: OrcamentoAction; label: string; icon: typeof Trash2 }[] = [
-  { id: 'itemLaser', label: 'Item Laser', icon: Zap },
-  { id: 'materiaPrima', label: 'Matéria-Prima', icon: Package },
-  { id: 'processo', label: 'Processo', icon: UserCog },
+const GRUPO_ITENS: { id: OrcamentoAction; label: string; icon: ToolIcon }[] = [
+  { id: 'itemLaser', label: 'Item Laser', icon: iconItemLaser },
+  { id: 'materiaPrima', label: 'Matéria-Prima', icon: iconMateriaPrima },
+  { id: 'processo', label: 'Processo', icon: iconProcesso },
   { id: 'desenharPeca', label: 'Desenhar Peça', icon: PenTool },
-  { id: 'agrupar', label: 'Agrupar', icon: FolderTree },
+  { id: 'agrupar', label: 'Agrupar', icon: iconAgrupar },
   { id: 'nesting', label: 'Nesting', icon: LayoutGrid },
 ];
 
-const GRUPO_CLIENTES: { id: OrcamentoAction; label: string; icon: typeof Trash2 }[] = [
-  { id: 'filtros', label: 'Filtros', icon: Filter },
-  { id: 'selecionarCliente', label: 'Selecionar Cliente', icon: Contact },
+const GRUPO_CLIENTES: { id: OrcamentoAction; label: string; icon: ToolIcon }[] = [
+  { id: 'filtros', label: 'Filtros', icon: iconFiltros },
+  { id: 'selecionarCliente', label: 'Selecionar Cliente', icon: iconSelecionarCliente },
 ];
 
-function ToolButton({ label, icon: Icon, onClick }: { label: string; icon: typeof Trash2; onClick: () => void }) {
+function isLucideIcon(icon: ToolIcon): icon is LucideIcon {
+  return typeof icon !== 'string';
+}
+
+function ToolButton({ label, icon, onClick }: { label: string; icon: ToolIcon; onClick: () => void }) {
   return (
     <button
       onClick={onClick}
@@ -40,7 +53,9 @@ function ToolButton({ label, icon: Icon, onClick }: { label: string; icon: typeo
       onMouseEnter={(e) => { e.currentTarget.style.background = '#FEF08A'; e.currentTarget.style.borderColor = '#EAB308'; e.currentTarget.style.color = '#1E40AF'; }}
       onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.borderColor = 'transparent'; e.currentTarget.style.color = '#374151'; }}
     >
-      <Icon size={20} strokeWidth={1.75} />
+      {isLucideIcon(icon)
+        ? <icon size={20} strokeWidth={1.75} />
+        : <img src={icon} alt="" width={20} height={20} />}
       <span style={{ fontSize: 10.5, fontWeight: 500, whiteSpace: 'nowrap' }}>{label}</span>
     </button>
   );
@@ -50,7 +65,7 @@ function ToolGroup({
   caption, buttons, onAction,
 }: {
   caption: string;
-  buttons: { id: OrcamentoAction; label: string; icon: typeof Trash2 }[];
+  buttons: { id: OrcamentoAction; label: string; icon: ToolIcon }[];
   onAction: (a: OrcamentoAction) => void;
 }) {
   return (
